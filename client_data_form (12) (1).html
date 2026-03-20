@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InsureForm — MoneyGuide India</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<!-- ============================================================
+  ✅ ONE-TIME EMAILJS SETUP (takes 5 minutes, free)
+  ============================================================
+  1. Go to https://www.emailjs.com → Sign Up (free)
+  2. Dashboard → Email Services → Add New Service → choose Gmail
+     → Connect your Gmail → note the SERVICE ID (e.g. service_abc123)
+  3. Dashboard → Email Templates → Create New Template
+     → Set Template fields:
+         To Email   : {{to_email}}
+         From Name  : MoneyGuide India InsureForm
+         Subject    : {{subject}}
+         Body/HTML  : {{message}}
+     → Save → note the TEMPLATE ID (e.g. template_xyz789)
+  4. Dashboard → Account → API Keys → copy your PUBLIC KEY
+  5. Paste your 3 values below in the EMAILJS CONFIG section
+  ============================================================ -->
+
+<script>
+  // ============================================================
+  // EMAILJS CONFIG — paste your values here
+  // ============================================================
+  const EMAILJS_PUBLIC_KEY  = 'Qy-Fcbw5Yv5ArnDPO';
+  const EMAILJS_SERVICE_ID  = 'service_7g4gz84';
+  const EMAILJS_TEMPLATE_ID = 'template_3x8lmhi';
+  const ADVISOR_EMAIL       = 'service@moneyguideindia.in';
+  // ============================================================
+</script>
+
+<style>
+:root{
+  --navy:#0f1f3d;--navy-mid:#1a3260;--gold:#c9973a;--gold-light:#f0c974;
+  --cream:#faf7f2;--cream-dark:#f0ebe0;--text:#1e2a3a;--text-soft:#5a6678;
+  --border:#ddd5c7;--success:#2a7d4f;--error:#c0392b;
+  --shadow:0 4px 24px rgba(15,31,61,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--cream);font-family:'DM Sans',sans-serif;color:var(--text);min-height:100vh;}
+
+/* HEADER */
+.header{background:var(--navy);color:white;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:68px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,0.18);}
+.logo{font-family:'DM Serif Display',serif;font-size:1.5rem;}
+.logo span{color:var(--gold-light);}
+.header-right{font-size:0.8rem;color:rgba(255,255,255,0.55);}
+
+/* PROGRESS */
+.progress-wrap{background:var(--navy-mid);padding:12px 40px;display:flex;align-items:center;overflow-x:auto;gap:0;}
+.step-indicator{display:flex;align-items:center;flex-shrink:0;cursor:pointer;}
+.step-indicator:not(:last-child)::after{content:'';display:block;width:22px;height:2px;background:rgba(255,255,255,0.2);}
+.step-indicator.completed::after{background:var(--gold);}
+.step-dot{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.12);border:2px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.6);transition:all 0.25s;}
+.step-indicator.active .step-dot{background:var(--gold);border-color:var(--gold);color:var(--navy);box-shadow:0 0 0 4px rgba(201,151,58,0.3);}
+.step-indicator.completed .step-dot{background:var(--gold-light);border-color:var(--gold-light);color:var(--navy);}
+.step-label{font-size:0.6rem;color:rgba(255,255,255,0.45);margin-top:3px;text-align:center;max-width:60px;line-height:1.2;}
+.step-indicator.active .step-label{color:var(--gold-light);font-weight:600;}
+.step-indicator.completed .step-label{color:rgba(255,255,255,0.7);}
+.step-col{display:flex;flex-direction:column;align-items:center;}
+
+/* CARDS */
+.container{max-width:860px;margin:0 auto;padding:36px 24px 80px;}
+.card{background:white;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:none;}
+.card.active{display:block;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.card-header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);padding:28px 36px;color:white;}
+.card-header h2{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:4px;}
+.card-header p{font-size:0.85rem;color:rgba(255,255,255,0.65);}
+.section-badge{display:inline-block;background:var(--gold);color:var(--navy);font-size:0.65rem;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:20px;margin-bottom:10px;text-transform:uppercase;}
+.card-body{padding:32px 36px;}
+
+/* INSURANCE GRID */
+.insurance-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-bottom:8px;}
+.ins-btn{border:2px solid var(--border);background:var(--cream);border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;}
+.ins-btn:hover{border-color:var(--gold);background:#fdf9f2;}
+.ins-btn.selected{border-color:var(--gold);background:linear-gradient(135deg,#fef9ec,#fdf5e0);box-shadow:0 0 0 3px rgba(201,151,58,0.15);}
+.ins-btn .icon{font-size:1.8rem;margin-bottom:8px;}
+.ins-btn .label{font-size:0.8rem;font-weight:600;color:var(--text);}
+.ins-btn .chk{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:white;font-size:0.65rem;display:none;align-items:center;justify-content:center;}
+.ins-btn.selected .chk{display:flex;}
+
+/* FORM */
+.form-section{margin-bottom:28px;}
+.form-section-title{font-size:0.7rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--cream-dark);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-grid.cols-1{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:0.78rem;font-weight:600;color:var(--text-soft);}
+label .req{color:var(--error);margin-left:2px;}
+input,select,textarea{border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:0.88rem;color:var(--text);background:var(--cream);transition:all 0.2s;outline:none;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);background:white;box-shadow:0 0 0 3px rgba(201,151,58,0.12);}
+input.error,select.error,textarea.error{border-color:var(--error);background:#fff5f5;}
+.field-error{font-size:0.72rem;color:var(--error);display:none;}
+.field-error.show{display:block;}
+textarea{resize:vertical;min-height:80px;}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235a6678' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+
+/* DEPENDENT / POLICY CARDS */
+.dep-card,.policy-card{background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;position:relative;}
+.dep-card-title,.policy-card-title{font-size:0.8rem;font-weight:700;color:var(--navy);margin-bottom:14px;}
+.dep-remove,.remove-policy{position:absolute;top:14px;right:14px;background:none;border:1.5px solid var(--border);border-radius:6px;padding:4px 10px;font-size:0.72rem;cursor:pointer;color:var(--error);transition:all 0.2s;}
+.dep-remove:hover,.remove-policy:hover{background:#fff0ee;border-color:var(--error);}
+
+/* HEALTH */
+.health-q{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:8px;border:1.5px solid transparent;margin-bottom:8px;background:var(--cream);flex-wrap:wrap;}
+.health-q-text{font-size:0.82rem;color:var(--text);line-height:1.5;flex:1;min-width:180px;}
+.yn-group{display:flex;gap:6px;flex-shrink:0;}
+.yn-btn{border:1.5px solid var(--border);background:white;border-radius:6px;padding:5px 14px;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all 0.2s;color:var(--text-soft);}
+.yn-btn.yes.sel{background:#e8f5ee;border-color:var(--success);color:var(--success);}
+.yn-btn.no.sel{background:#fef6f6;border-color:#e74c3c;color:#e74c3c;}
+.health-detail{margin-top:10px;display:none;width:100%;}
+.health-detail.show{display:block;}
+
+/* DOCS */
+.doc-checklist{list-style:none;}
+.doc-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:8px;margin-bottom:6px;background:var(--cream);border:1.5px solid var(--border);}
+.doc-item input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--success);cursor:pointer;flex-shrink:0;}
+.doc-item label{font-size:0.83rem;cursor:pointer;color:var(--text);font-weight:400;}
+
+/* BUTTONS */
+.btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:24px;border-top:1px solid var(--cream-dark);}
+.btn{padding:12px 28px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;}
+.btn-primary{background:var(--navy);color:white;}
+.btn-primary:hover{background:var(--navy-mid);transform:translateY(-1px);}
+.btn-primary:disabled{opacity:0.55;cursor:not-allowed;transform:none;}
+.btn-secondary{background:var(--cream-dark);color:var(--text);border:1.5px solid var(--border);}
+.btn-secondary:hover{background:var(--border);}
+.btn-success{background:var(--success);color:white;}
+.btn-success:hover{background:#1d5e39;}
+.btn-success:disabled{opacity:0.55;cursor:not-allowed;}
+.btn-add{background:none;border:1.5px dashed var(--gold);color:var(--gold);border-radius:8px;padding:10px 18px;font-size:0.82rem;font-weight:600;cursor:pointer;width:100%;margin-top:6px;transition:all 0.2s;}
+.btn-add:hover{background:#fdf9ee;}
+
+/* BANNERS */
+.val-banner{background:#fff0ee;border:1.5px solid #f5b8b1;border-radius:10px;padding:12px 18px;margin-bottom:20px;font-size:0.82rem;color:var(--error);display:none;}
+.val-banner.show{display:block;}
+.info-box{background:#fff8e6;border:1.5px solid #f0c974;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:0.82rem;color:#7a5c00;}
+
+/* SUMMARY */
+.summary-section{margin-bottom:24px;}
+.summary-section h3{font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+.summary-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--cream-dark);font-size:0.82rem;}
+.summary-key{color:var(--text-soft);min-width:220px;flex-shrink:0;}
+.summary-val{color:var(--text);font-weight:500;}
+.summary-val.na{color:#bbb;font-style:italic;}
+.ins-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+.ins-tag{background:var(--navy);color:white;font-size:0.72rem;font-weight:600;padding:3px 12px;border-radius:20px;}
+
+/* PROGRESS BAR */
+.cpb-wrap{margin-bottom:24px;}
+.cpb-label{display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-soft);margin-bottom:6px;}
+.cpb-track{height:6px;background:var(--cream-dark);border-radius:4px;overflow:hidden;}
+.cpb-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:4px;transition:width 0.4s ease;}
+
+/* STEP 7 — EMAIL SEND SCREEN */
+.email-send-card{background:white;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:none;}
+.email-send-card.active{display:block;animation:fadeIn 0.3s ease;}
+.email-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);padding:32px 36px;color:white;text-align:center;}
+.email-hero .icon{font-size:3rem;margin-bottom:12px;}
+.email-hero h2{font-family:'DM Serif Display',serif;font-size:1.8rem;margin-bottom:6px;}
+.email-hero p{font-size:0.85rem;color:rgba(255,255,255,0.65);max-width:420px;margin:0 auto;}
+.email-body{padding:36px;}
+.email-input-wrap{max-width:480px;margin:0 auto;}
+.email-input-wrap label{font-size:0.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:8px;}
+.email-input-wrap .sub-label{font-size:0.78rem;color:var(--text-soft);margin-bottom:14px;display:block;}
+.big-input{border:2px solid var(--border);border-radius:10px;padding:13px 18px;font-size:1rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);width:100%;outline:none;transition:all 0.2s;}
+.big-input:focus{border-color:var(--gold);background:white;box-shadow:0 0 0 4px rgba(201,151,58,0.12);}
+.big-input.error{border-color:var(--error);background:#fff5f5;}
+.send-btn{width:100%;margin-top:18px;padding:15px;border:none;border-radius:10px;background:var(--navy);color:white;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.send-btn:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:0 6px 20px rgba(15,31,61,0.25);}
+.send-btn:disabled{opacity:0.55;cursor:not-allowed;transform:none;box-shadow:none;}
+.send-to-info{background:var(--cream);border:1.5px solid var(--border);border-radius:10px;padding:14px 18px;margin-top:20px;font-size:0.82rem;}
+.send-to-info .row{display:flex;align-items:center;gap:10px;padding:5px 0;}
+.send-to-info .lbl{color:var(--text-soft);min-width:120px;font-size:0.78rem;}
+.send-to-info .val{color:var(--text);font-weight:600;}
+.send-to-info .val.client{color:var(--navy);}
+.status-area{margin-top:20px;border-radius:10px;padding:14px 18px;font-size:0.85rem;display:none;text-align:center;}
+.status-area.sending{display:block;background:#f0f4ff;border:1.5px solid #b8caff;color:#2a4db0;}
+.status-area.success{display:block;background:#f0faf5;border:1.5px solid #a8d5bc;color:var(--success);}
+.status-area.fail{display:block;background:#fff0ee;border:1.5px solid #f5b8b1;color:var(--error);}
+.status-area .big-icon{font-size:2.2rem;margin-bottom:8px;}
+.status-area strong{display:block;font-size:1rem;margin-bottom:4px;}
+.skip-link{display:block;text-align:center;margin-top:14px;font-size:0.8rem;color:var(--text-soft);cursor:pointer;}
+.skip-link a{color:var(--navy);font-weight:600;text-decoration:none;}
+.skip-link a:hover{text-decoration:underline;}
+
+/* SUCCESS */
+.success-screen{text-align:center;padding:60px 40px;display:none;}
+.success-screen.active{display:block;animation:fadeIn 0.4s ease;}
+.success-icon{font-size:4rem;margin-bottom:20px;}
+.success-screen h2{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--navy);margin-bottom:10px;}
+.success-screen p{color:var(--text-soft);font-size:0.88rem;max-width:480px;margin:0 auto 6px;}
+.action-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px;}
+.dl-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:10px;font-weight:600;cursor:pointer;border:none;font-size:0.88rem;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.dl-btn.gold{background:var(--gold);color:var(--navy);}.dl-btn.gold:hover{background:var(--gold-light);}
+.dl-btn.navy{background:var(--navy);color:white;}.dl-btn.navy:hover{background:var(--navy-mid);}
+
+/* SPINNER */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.35);border-top-color:white;border-radius:50%;animation:spin 0.65s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* SETUP NOTICE */
+.setup-notice{background:#fffbf0;border:2px dashed var(--gold);border-radius:12px;padding:18px 22px;margin-bottom:28px;font-size:0.82rem;color:#7a5c00;}
+.setup-notice strong{display:block;font-size:0.9rem;margin-bottom:8px;color:var(--navy);}
+.setup-notice ol{padding-left:18px;line-height:2;}
+.setup-notice .badge{display:inline-block;background:var(--gold);color:var(--navy);font-size:0.65rem;font-weight:700;padding:1px 8px;border-radius:10px;margin-left:4px;}
+
+@media(max-width:600px){
+  .header{padding:0 18px;}.progress-wrap{padding:10px 14px;}.container{padding:20px 12px 80px;}
+  .card-header,.email-hero{padding:22px 20px;}.card-body,.email-body{padding:22px 20px;}
+  .form-grid{grid-template-columns:1fr;}.btn-row{flex-direction:column;gap:12px;}.btn{width:100%;text-align:center;}
+  .action-btns{flex-direction:column;align-items:stretch;}.dl-btn{justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Insure<span>Form</span></div>
+  <div class="header-right">MoneyGuide India · Client Data Collection</div>
+</div>
+<div class="progress-wrap" id="progressBar"></div>
+
+<div class="container">
+
+<!-- ═══════════ STEP 0 — Insurance Type ═══════════ -->
+<div class="card active" id="step0">
+  <div class="card-header">
+    <div class="section-badge">Step 1 of 7</div>
+    <h2>Select Insurance Type(s)</h2>
+    <p>Choose all insurance types needed. The form will show only relevant sections.</p>
+  </div>
+  <div class="card-body">
+    <div class="insurance-grid">
+      <div class="ins-btn" data-type="Health Insurance" onclick="toggleIns(this)"><div class="chk">✓</div><div class="icon">🏥</div><div class="label">Health Insurance</div></div>
+      <div class="ins-btn" data-type="Term Insurance" onclick="toggleIns(this)"><div class="chk">✓</div><div class="icon">🛡️</div><div class="label">Term Insurance</div></div>
+      <div class="ins-btn" data-type="Personal Accident" onclick="toggleIns(this)"><div class="chk">✓</div><div class="icon">🤕</div><div class="label">Personal Accident</div></div>
+      <div class="ins-btn" data-type="Property Insurance" onclick="toggleIns(this)"><div class="chk">✓</div><div class="icon">🏠</div><div class="label">Property Insurance</div></div>
+      <div class="ins-btn" data-type="Motor Insurance" onclick="toggleIns(this)"><div class="chk">✓</div><div class="icon">🚗</div><div class="label">Motor Insurance</div></div>
+      <div class="ins-btn" data-type="Disability Cover" onclick="toggleIns(this)"><div class="chk">✓</div><div class="icon">♿</div><div class="label">Disability Cover</div></div>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text-soft);margin-top:8px;">* Select multiple if needed.</p>
+    <div id="insError" class="val-banner">Please select at least one insurance type to continue.</div>
+    <div class="btn-row" style="justify-content:flex-end;border:none;padding-top:20px;margin-top:0;">
+      <button class="btn btn-primary" onclick="goStep(1)">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 1 — Personal Details ═══════════ -->
+<div class="card" id="step1">
+  <div class="card-header">
+    <div class="section-badge">Step 2 of 7</div>
+    <h2>Personal Details</h2>
+    <p>Primary proposer information — starred fields are mandatory.</p>
+  </div>
+  <div class="card-body">
+    <div id="step1Error" class="val-banner"></div>
+    <div class="cpb-wrap">
+      <div class="cpb-label"><span>Section completion</span><span id="s1pct">0%</span></div>
+      <div class="cpb-track"><div class="cpb-fill" id="s1bar" style="width:0%"></div></div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Proposer Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name (as per PAN) <span class="req">*</span></label><input type="text" id="f_name" placeholder="e.g. Rajesh Kumar Sharma" oninput="lv('f_name');up1()"><span class="field-error" id="err_f_name">Required</span></div>
+        <div class="form-group"><label>Gender <span class="req">*</span></label><select id="f_gender" onchange="lv('f_gender');up1()"><option value="">— Select —</option><option>Male</option><option>Female</option><option>Other</option></select><span class="field-error" id="err_f_gender">Required</span></div>
+        <div class="form-group"><label>Date of Birth <span class="req">*</span></label><input type="date" id="f_dob" oninput="lv('f_dob');up1()"><span class="field-error" id="err_f_dob">Required</span></div>
+        <div class="form-group"><label>Marital Status <span class="req">*</span></label><select id="f_marital" onchange="lv('f_marital');up1()"><option value="">— Select —</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select><span class="field-error" id="err_f_marital">Required</span></div>
+        <div class="form-group"><label>Mobile Number <span class="req">*</span></label><input type="tel" id="f_mobile" placeholder="10-digit number" maxlength="10" oninput="lv('f_mobile');up1()"><span class="field-error" id="err_f_mobile">Valid 10-digit mobile required</span></div>
+        <div class="form-group"><label>Email ID <span class="req">*</span></label><input type="email" id="f_email" placeholder="example@email.com" oninput="lv('f_email');up1()"><span class="field-error" id="err_f_email">Valid email required</span></div>
+        <div class="form-group"><label>PAN Number <span class="req">*</span></label><input type="text" id="f_pan" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase();lv('f_pan');up1()"><span class="field-error" id="err_f_pan">Valid PAN required</span></div>
+        <div class="form-group"><label>Aadhaar Number</label><input type="text" id="f_aadhar" placeholder="12-digit Aadhaar" maxlength="12"></div>
+        <div class="form-group"><label>Nationality</label><input type="text" id="f_nationality" value="Indian"></div>
+        <div class="form-group"><label>City of Birth</label><input type="text" id="f_cityob"></div>
+        <div class="form-group"><label>Height (cm)</label><input type="number" id="f_height" placeholder="e.g. 170"></div>
+        <div class="form-group"><label>Weight (kg)</label><input type="number" id="f_weight" placeholder="e.g. 68"></div>
+        <div class="form-group"><label>Father's Name</label><input type="text" id="f_father"></div>
+        <div class="form-group"><label>Mother's Name</label><input type="text" id="f_mother"></div>
+        <div class="form-group"><label>Educational Qualification</label><select id="f_edu"><option value="">— Select —</option><option>Below 10th</option><option>10th Pass</option><option>12th Pass</option><option>Graduate</option><option>Post Graduate</option><option>Doctorate</option></select></div>
+        <div class="form-group"><label>Occupation <span class="req">*</span></label><select id="f_occ" onchange="lv('f_occ');up1()"><option value="">— Select —</option><option>Salaried</option><option>Self-Employed</option><option>Business</option><option>Professional (Doctor/CA/etc.)</option><option>Homemaker</option><option>Student</option><option>Retired</option></select><span class="field-error" id="err_f_occ">Required</span></div>
+        <div class="form-group"><label>Designation</label><input type="text" id="f_desig"></div>
+        <div class="form-group"><label>Name of Company / Organisation</label><input type="text" id="f_company"></div>
+        <div class="form-group"><label>Annual Income (₹) <span class="req">*</span></label><input type="number" id="f_income" placeholder="e.g. 1200000" oninput="lv('f_income');up1()"><span class="field-error" id="err_f_income">Required</span></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Address</div>
+      <div class="form-grid cols-1">
+        <div class="form-group"><label>Communication Address <span class="req">*</span></label><textarea id="f_addr_comm" placeholder="Flat/House No., Street, Area, City, State, PIN" oninput="lv('f_addr_comm');up1()"></textarea><span class="field-error" id="err_f_addr_comm">Required</span></div>
+        <div class="form-group"><label>Permanent Address (as per Aadhaar) <span class="req">*</span></label><textarea id="f_addr_perm" placeholder="Flat/House No., Street, Area, City, State, PIN" oninput="lv('f_addr_perm');up1()"></textarea><span class="field-error" id="err_f_addr_perm">Required</span></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Bank Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Account Number</label><input type="text" id="f_acc"></div>
+        <div class="form-group"><label>IFSC Code</label><input type="text" id="f_ifsc" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Nominee Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nominee Name <span class="req">*</span></label><input type="text" id="f_nom_name" oninput="lv('f_nom_name');up1()"><span class="field-error" id="err_f_nom_name">Required</span></div>
+        <div class="form-group"><label>Relationship <span class="req">*</span></label><select id="f_nom_rel" onchange="lv('f_nom_rel');up1()"><option value="">— Select —</option><option>Spouse</option><option>Son</option><option>Daughter</option><option>Father</option><option>Mother</option><option>Brother</option><option>Sister</option><option>Other</option></select><span class="field-error" id="err_f_nom_rel">Required</span></div>
+        <div class="form-group"><label>Nominee Date of Birth <span class="req">*</span></label><input type="date" id="f_nom_dob" oninput="lv('f_nom_dob');up1()"><span class="field-error" id="err_f_nom_dob">Required</span></div>
+        <div class="form-group"><label>Nominee Mobile</label><input type="tel" id="f_nom_mobile" maxlength="10"></div>
+        <div class="form-group"><label>Nominee Email</label><input type="email" id="f_nom_email"></div>
+        <div class="form-group"><label>Nominee PAN</label><input type="text" id="f_nom_pan" maxlength="10" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Family Members / Dependents</div>
+      <div id="depContainer"></div>
+      <button class="btn-add" onclick="addDep()">+ Add Family Member / Dependent</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(0)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(2)">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 2 — Health & More ═══════════ -->
+<div class="card" id="step2">
+  <div class="card-header">
+    <div class="section-badge">Step 3 of 7</div>
+    <h2>Health & Additional Details</h2>
+    <p>Sections shown based on your selected insurance types.</p>
+  </div>
+  <div class="card-body">
+    <div class="form-section" id="healthSection">
+      <div class="form-section-title">Health / Lifestyle Questions</div>
+      <div id="healthQs"></div>
+    </div>
+    <div class="form-section" id="propSection" style="display:none">
+      <div class="form-section-title">Property Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Property Type</label><select id="p_type"><option value="">— Select —</option><option>Apartment</option><option>Independent Building</option><option>Villa</option></select></div>
+        <div class="form-group"><label>Occupant Status</label><select id="p_occ"><option value="">— Select —</option><option>Self-Occupied</option><option>Tenant</option><option>Vacant</option></select></div>
+        <div class="form-group full"><label>Property Address</label><textarea id="p_addr" placeholder="Full property address"></textarea></div>
+        <div class="form-group"><label>Age of Building (years)</label><input type="number" id="p_age"></div>
+        <div class="form-group"><label>Wall Construction</label><select id="p_wall"><option value="">— Select —</option><option>Bricks/Stones</option><option>Cement/RCC</option><option>Wood</option><option>Other</option></select></div>
+        <div class="form-group"><label>Roof Construction</label><select id="p_roof"><option value="">— Select —</option><option>RCC</option><option>Tiles</option><option>Wood</option><option>Other</option></select></div>
+        <div class="form-group"><label>Size (sq.ft)</label><input type="number" id="p_size"></div>
+        <div class="form-group"><label>Market Value (₹)</label><input type="number" id="p_mktval"></div>
+        <div class="form-group"><label>Construction Cost Today (₹)</label><input type="number" id="p_conval"></div>
+      </div>
+    </div>
+    <div class="form-section" id="motorSection" style="display:none">
+      <div class="form-section-title">Motor Insurance Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Vehicle Type</label><select id="m_vtype"><option value="">— Select —</option><option>Two Wheeler</option><option>Four Wheeler - Personal</option><option>Commercial Vehicle</option></select></div>
+        <div class="form-group"><label>Registration Number</label><input type="text" id="m_regno" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></div>
+        <div class="form-group"><label>Make &amp; Model</label><input type="text" id="m_model" placeholder="e.g. Maruti Swift VXI"></div>
+        <div class="form-group"><label>Year of Manufacture</label><input type="number" id="m_year" placeholder="e.g. 2020"></div>
+        <div class="form-group"><label>IDV / Market Value (₹)</label><input type="number" id="m_idv"></div>
+        <div class="form-group"><label>Existing Policy Expiry</label><input type="date" id="m_expiry"></div>
+      </div>
+    </div>
+    <div class="form-section" id="disabSection" style="display:none">
+      <div class="form-section-title">Disability / PA Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Loan Protector Option?</label><select id="d_loan" onchange="toggleLoan()"><option value="">— Select —</option><option>Yes</option><option>No</option></select></div>
+      </div>
+      <div id="loanFields" style="display:none;margin-top:14px">
+        <div class="form-grid">
+          <div class="form-group"><label>Actual Loan Amount (₹)</label><input type="number" id="d_loan_amt"></div>
+          <div class="form-group"><label>Amount Paid So Far (₹)</label><input type="number" id="d_loan_paid"></div>
+          <div class="form-group"><label>Outstanding Balance (₹)</label><input type="number" id="d_loan_bal"></div>
+          <div class="form-group"><label>Monthly EMI (₹)</label><input type="number" id="d_loan_emi"></div>
+        </div>
+      </div>
+      <div class="form-group full" style="margin-top:12px"><label>Existing Disability / Infirmity</label><textarea id="d_disability" placeholder="Describe, or type NA if none"></textarea></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 3 — Existing Policies ═══════════ -->
+<div class="card" id="step3">
+  <div class="card-header">
+    <div class="section-badge">Step 4 of 7</div>
+    <h2>Existing Insurance Policies</h2>
+    <p>Declare all current policies — non-disclosure can lead to claim rejection.</p>
+  </div>
+  <div class="card-body">
+    <div class="info-box">⚠️ You may share scanned copies of policy documents — we will collect remaining details over phone.</div>
+    <div id="policyContainer"></div>
+    <button class="btn-add" onclick="addPolicy()">+ Add Existing Policy</button>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(4)">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 4 — Documents ═══════════ -->
+<div class="card" id="step4">
+  <div class="card-header">
+    <div class="section-badge">Step 5 of 7</div>
+    <h2>Documents Checklist</h2>
+    <p>Tick what you have ready. Copies can be shared separately via WhatsApp or email.</p>
+  </div>
+  <div class="card-body">
+    <div id="docsContainer"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(3)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(5)">Review & Submit →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 5 — Review ═══════════ -->
+<div class="card" id="step5">
+  <div class="card-header">
+    <div class="section-badge">Step 6 of 7</div>
+    <h2>Review Your Details</h2>
+    <p>All fields shown — unfilled ones will appear as NA in the PDF.</p>
+  </div>
+  <div class="card-body">
+    <div id="summaryContent"></div>
+    <div style="background:#f0faf5;border:1.5px solid #a8d5bc;border-radius:10px;padding:14px 18px;margin-top:20px;font-size:0.82rem;color:var(--success);">
+      ✅ Looking good? Click Continue to enter your email — the completed PDF will be sent directly to you.
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(4)">← Back</button>
+      <button class="btn btn-primary" id="toEmailBtn" onclick="goToEmail()">Continue → Enter Email</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 6 — Send PDF via Email ═══════════ -->
+<div class="email-send-card" id="step6">
+  <div class="email-hero">
+    <div class="icon">📧</div>
+    <h2>Send Your Application</h2>
+    <p>Enter your email address. The completed PDF will be sent directly to you.</p>
+  </div>
+  <div class="email-body">
+
+    <!-- Setup notice — only visible when keys are not configured -->
+    <div class="setup-notice" id="setupNotice">
+      <strong>⚙️ One-Time Advisor Setup Required</strong>
+      Before sharing this form with clients, complete the free EmailJS setup (5 mins):<br>
+      <ol>
+        <li>Sign up free at <a href="https://www.emailjs.com" target="_blank" style="color:var(--navy);font-weight:600">emailjs.com</a></li>
+        <li>Add Email Service → connect your Gmail → copy <strong>Service ID</strong></li>
+        <li>Create Email Template with fields: <code>to_email</code>, <code>subject</code>, <code>message</code> → copy <strong>Template ID</strong></li>
+        <li>Account → API Keys → copy <strong>Public Key</strong></li>
+        <li>Open this HTML file in a text editor → paste 3 values near the top → save</li>
+      </ol>
+      Once done, this notice disappears and emails send automatically. <span class="badge">FREE</span>
+    </div>
+
+    <div class="email-input-wrap">
+      <label for="clientEmailInput">Your Email Address <span style="color:var(--error)">*</span></label>
+      <span class="sub-label">The completed PDF will be sent directly to your email address.</span>
+      <input type="email" class="big-input" id="clientEmailInput" placeholder="yourname@example.com" oninput="clearEmailError()">
+      <span class="field-error" id="err_clientEmail" style="font-size:0.82rem;margin-top:6px;display:none;">Please enter a valid email address.</span>
+
+      <div class="send-to-info">
+        <div class="row"><span class="lbl">📩 PDF sent to:</span><span class="val client" id="previewClientEmail">— (enter email above)</span></div>
+      </div>
+
+      <button class="send-btn" id="sendBtn" onclick="sendPDF()">
+        <span>📤 Send PDF Now</span>
+      </button>
+
+      <div class="status-area" id="statusArea"></div>
+
+      <div class="skip-link">Changed your mind? <a href="#" onclick="skipEmail()">Skip and just download PDF</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SUCCESS SCREEN ═══════════ -->
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">🎉</div>
+  <h2>All Done!</h2>
+  <p id="successMsg">Your application has been submitted successfully.</p>
+  <div class="action-btns">
+    <button class="dl-btn gold" onclick="downloadPDF()">⬇ Download PDF Copy</button>
+    <button class="dl-btn navy" onclick="downloadJSON()">⬇ Download JSON</button>
+  </div>
+  <p style="margin-top:28px;font-size:0.78rem;color:var(--text-soft);">New entry? <a href="" onclick="location.reload();return false;" style="color:var(--navy);font-weight:600">Start fresh</a></p>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── CONFIG CHECK ──
+const EJS_CONFIGURED = (EMAILJS_PUBLIC_KEY !== 'YOUR_PUBLIC_KEY');
+if(EJS_CONFIGURED){ 
+  try { emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); } 
+  catch(e){ try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch(e2){ console.warn('EmailJS init failed',e2); } }
+}
+
+// ── STATE ──
+let selectedIns = new Set(), depCount = 0, policyCount = 0, currentStep = 0;
+let collectedData = {};
+
+const STEP_LABELS = ['Insurance','Personal','Health & More','Existing Policies','Documents','Review','Send PDF'];
+
+const HQ = [
+  {id:'hq_smoke',      q:'Does the proposed insured smoke / consume gutkha / pan masala / tobacco?', nd:false},
+  {id:'hq_betel',      q:'Do you consume or have ever consumed betel nuts?', nd:false},
+  {id:'hq_alcohol',    q:'Does the proposed insured consume alcohol?', nd:true, dl:'Nature of alcohol & number of years consumed'},
+  {id:'hq_covid',      q:'Have you tested positive for COVID-19?', nd:true, dl:'Date and details of infection / recovery'},
+  {id:'hq_hazard',     q:'Is your occupation associated with specific hazards? (chemical factory, mines, aviation, diving, racing, etc.)', nd:true, dl:'Describe the hazard / activity'},
+  {id:'hq_military',   q:'Are you employed in armed forces, paramilitary or police?', nd:true, dl:'Rank, department, date of last medical exam'},
+  {id:'hq_hereditary', q:'Family history: heart disease, diabetes, cancer or hereditary disorder in parents / siblings before age 55?', nd:true, dl:'Provide family medical history details'},
+  {id:'hq_wtloss',     q:'Have you lost 10 kg or more in the last six months?', nd:false},
+  {id:'hq_htn',        q:'Hypertension / High BP / High Cholesterol?', nd:true, dl:'Diagnosis date, medication, current status'},
+  {id:'hq_diabetes',   q:'Diabetes, High Blood Sugar, Thyroid / Pituitary disorder?', nd:true, dl:'Type, diagnosis date, medication, current HbA1c'},
+  {id:'hq_heart',      q:'Chest pain / Heart attack / Heart disease / Angioplasty / Bypass surgery?', nd:true, dl:'Condition, date, current status'},
+  {id:'hq_cancer',     q:'Tumor (benign or malignant), Cancer, external growth / cyst anywhere in body?', nd:true, dl:'Type, diagnosis date, treatment details'},
+  {id:'hq_lungs',      q:'Tuberculosis, Asthma, Bronchitis or other lung / respiratory disorder?', nd:true, dl:'Condition and treatment details'},
+  {id:'hq_kidney',     q:'Kidney failure, kidney stone, prostate disorder or genitourinary condition?', nd:true, dl:'Condition and current status'},
+  {id:'hq_neuro',      q:'Stroke, Epilepsy (fits), Paralysis or other nervous system disorder?', nd:true, dl:'Condition, date, current status'},
+  {id:'hq_psych',      q:'Psychiatric / mental illness or sleep disorder?', nd:true, dl:'Condition, treatment, current status'},
+  {id:'hq_surgery',    q:'Undergone surgery or hospitalised (non-routine) in the last 2 years?', nd:true, dl:'Details of surgery / hospitalisation'},
+  {id:'hq_pregnant',   q:'Is any of the insured members pregnant?', nd:true, dl:'Expected date of delivery'},
+  {id:'hq_gynae',      q:'Uterine fibroids, breast disorder or any gynaecological condition?', nd:true, dl:'Condition and treatment details'},
+  {id:'hq_rejected',   q:'Any insurance application ever declined, postponed, loaded or given special conditions by any insurer?', nd:true, dl:'Details of rejection / special condition'},
+  {id:'hq_meds',       q:'Currently under any medication — self or prescribed?', nd:true, dl:'Name of medicine(s) and condition being treated'},
+  {id:'hq_tests',      q:'Undergone lab / blood tests, scans or MRI in last 5 years (other than routine check-up)?', nd:true, dl:'Type of test, date, findings'},
+  {id:'hq_hiv',        q:'HIV / AIDS or any sexually transmitted or immune system disorder?', nd:false},
+  {id:'hq_ped',        q:'Any other pre-existing disease or disorder not mentioned above?', nd:true, dl:'Describe the condition in detail'},
+];
+
+const DOCS = [
+  {id:'doc_pan',    label:'PAN Card copy', types:['Health Insurance','Term Insurance','Personal Accident','Property Insurance','Motor Insurance','Disability Cover']},
+  {id:'doc_aadhar', label:'Aadhaar / Passport / Voter ID / Driving License (address proof)', types:['Health Insurance','Term Insurance','Personal Accident','Property Insurance','Motor Insurance','Disability Cover']},
+  {id:'doc_photo',  label:'Passport size photograph', types:['Health Insurance','Term Insurance','Personal Accident','Property Insurance','Motor Insurance','Disability Cover']},
+  {id:'doc_cheque', label:'Cancelled cheque (for bank details)', types:['Health Insurance','Term Insurance','Personal Accident','Property Insurance','Motor Insurance','Disability Cover']},
+  {id:'doc_f16',    label:'Latest 3 years Form-16 / ITR', types:['Term Insurance','Personal Accident','Disability Cover']},
+  {id:'doc_salary', label:'Latest 6 months salary-credited bank statement', types:['Term Insurance','Personal Accident','Disability Cover']},
+  {id:'doc_payslip',label:'Latest 3 months pay slips', types:['Term Insurance','Disability Cover']},
+  {id:'doc_health', label:'Health reports / discharge summary (if pre-existing disease)', types:['Health Insurance','Term Insurance']},
+  {id:'doc_loan',   label:'Loan sanction letter and EMI schedule (for loan protector)', types:['Disability Cover']},
+  {id:'doc_prop',   label:'Property ownership documents / sale deed', types:['Property Insurance']},
+  {id:'doc_rc',     label:'Vehicle RC (Registration Certificate)', types:['Motor Insurance']},
+  {id:'doc_prevpol',label:'Previous insurance policy copy', types:['Motor Insurance','Health Insurance']},
+];
+
+// ── INIT ──
+window.onload = () => {
+  renderProgress();
+  buildHQ();
+  addPolicy();
+  // Show/hide setup notice
+  document.getElementById('setupNotice').style.display = EJS_CONFIGURED ? 'none' : 'block';
+  // Live preview email
+  document.getElementById('clientEmailInput').addEventListener('input', function(){
+    document.getElementById('previewClientEmail').textContent = this.value || '— (enter email above)';
+  });
+};
+
+// ── PROGRESS ──
+function renderProgress(){
+  const b = document.getElementById('progressBar'); b.innerHTML = '';
+  STEP_LABELS.forEach((label,i) => {
+    const d = document.createElement('div');
+    d.className = 'step-indicator' + (i===currentStep?' active':i<currentStep?' completed':'');
+    d.onclick = () => { if(i < currentStep) goStep(i); };
+    d.innerHTML = `<div class="step-col"><div class="step-dot">${i<currentStep?'✓':i+1}</div><div class="step-label">${label}</div></div>`;
+    b.appendChild(d);
+  });
+}
+
+// ── NAVIGATION ──
+function goStep(n){
+  if(n > currentStep && !validateStep(currentStep)) return;
+  document.querySelectorAll('.card, .email-send-card').forEach(c => c.classList.remove('active'));
+  currentStep = n;
+  if(n === 6){
+    document.getElementById('step6').classList.add('active');
+  } else {
+    const card = document.getElementById('step'+n);
+    if(card) card.classList.add('active');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+  renderProgress();
+  if(n===2) buildStep2();
+  if(n===4) buildDocs();
+  if(n===5) buildSummary();
+}
+
+function goToEmail(){
+  collectAll();
+  goStep(6);
+}
+
+// ── VALIDATE ──
+function validateStep(s){
+  if(s===0){
+    if(!selectedIns.size){ document.getElementById('insError').classList.add('show'); return false; }
+    document.getElementById('insError').classList.remove('show'); return true;
+  }
+  if(s===1){
+    const req = ['f_name','f_gender','f_dob','f_marital','f_mobile','f_email','f_pan','f_occ','f_income','f_addr_comm','f_addr_perm','f_nom_name','f_nom_rel','f_nom_dob'];
+    let ok = true; req.forEach(id => { if(!lv(id)) ok = false; });
+    const b = document.getElementById('step1Error');
+    if(!ok){ b.textContent='Please fill all required fields (marked *).'; b.classList.add('show'); document.querySelector('#step1 .error')?.scrollIntoView({behavior:'smooth',block:'center'}); }
+    else b.classList.remove('show');
+    return ok;
+  }
+  return true;
+}
+
+function lv(id){
+  const el = document.getElementById(id); if(!el) return true;
+  const err = document.getElementById('err_'+id); const v = el.value.trim(); let ok = true;
+  if(id==='f_mobile') ok = /^[6-9]\d{9}$/.test(v);
+  else if(id==='f_email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  else if(id==='f_pan') ok = /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v);
+  else ok = v !== '';
+  el.classList.toggle('error',!ok); if(err) err.classList.toggle('show',!ok); return ok;
+}
+
+function up1(){
+  const req = ['f_name','f_gender','f_dob','f_marital','f_mobile','f_email','f_pan','f_occ','f_income','f_addr_comm','f_addr_perm','f_nom_name','f_nom_rel','f_nom_dob'];
+  const n = req.filter(id => { const e = document.getElementById(id); return e && e.value.trim(); }).length;
+  const p = Math.round(n/req.length*100);
+  document.getElementById('s1pct').textContent = p+'%';
+  document.getElementById('s1bar').style.width = p+'%';
+}
+
+function clearEmailError(){
+  const el = document.getElementById('clientEmailInput');
+  el.classList.remove('error');
+  document.getElementById('err_clientEmail').style.display = 'none';
+}
+
+// ── INSURANCE TOGGLE ──
+function toggleIns(btn){
+  const t = btn.dataset.type;
+  if(selectedIns.has(t)){ selectedIns.delete(t); btn.classList.remove('selected'); }
+  else { selectedIns.add(t); btn.classList.add('selected'); }
+  document.getElementById('insError').classList.remove('show');
+}
+
+// ── DEPENDENTS ──
+function addDep(){
+  depCount++;const i = depCount;
+  const d = document.createElement('div'); d.className = 'dep-card'; d.id = 'dep_'+i;
+  d.innerHTML = `<div class="dep-card-title">👤 Family Member / Dependent ${i}</div>
+    <button class="dep-remove" onclick="document.getElementById('dep_${i}').remove()">✕ Remove</button>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name <span class="req">*</span></label><input type="text" id="dep_name_${i}"></div>
+      <div class="form-group"><label>Relationship <span class="req">*</span></label><select id="dep_rel_${i}"><option value="">— Select —</option><option>Spouse/Wife</option><option>Husband</option><option>Son</option><option>Daughter</option><option>Father</option><option>Mother</option><option>Father-in-law</option><option>Mother-in-law</option><option>Other</option></select></div>
+      <div class="form-group"><label>Date of Birth <span class="req">*</span></label><input type="date" id="dep_dob_${i}"></div>
+      <div class="form-group"><label>Gender</label><select id="dep_gender_${i}"><option value="">— Select —</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="form-group"><label>Height (cm)</label><input type="number" id="dep_ht_${i}"></div>
+      <div class="form-group"><label>Weight (kg)</label><input type="number" id="dep_wt_${i}"></div>
+    </div>`;
+  document.getElementById('depContainer').appendChild(d);
+}
+
+// ── HEALTH QUESTIONS ──
+function buildHQ(){
+  const c = document.getElementById('healthQs');
+  HQ.forEach(q => {
+    const d = document.createElement('div'); d.className = 'health-q';
+    d.innerHTML = `<div class="health-q-text">${q.q}</div>
+      <div class="yn-group">
+        <button class="yn-btn yes" id="${q.id}_y" onclick="setYN('${q.id}','yes')">Yes</button>
+        <button class="yn-btn no"  id="${q.id}_n" onclick="setYN('${q.id}','no')">No</button>
+      </div>
+      ${q.nd?`<div class="health-detail" id="${q.id}_det"><input type="text" id="${q.id}_dv" placeholder="${q.dl}"></div>`:''}`;
+    c.appendChild(d);
+  });
+}
+
+function setYN(id,v){
+  document.getElementById(id+'_y')?.classList.toggle('sel',v==='yes');
+  document.getElementById(id+'_n')?.classList.toggle('sel',v==='no');
+  document.getElementById(id+'_det')?.classList.toggle('show',v==='yes');
+}
+
+function buildStep2(){
+  const h = ['Health Insurance','Term Insurance'].some(t => selectedIns.has(t));
+  document.getElementById('healthSection').style.display = h ? '' : 'none';
+  document.getElementById('propSection').style.display = selectedIns.has('Property Insurance') ? '' : 'none';
+  document.getElementById('motorSection').style.display = selectedIns.has('Motor Insurance') ? '' : 'none';
+  document.getElementById('disabSection').style.display = (selectedIns.has('Disability Cover')||selectedIns.has('Personal Accident')) ? '' : 'none';
+}
+
+function toggleLoan(){ document.getElementById('loanFields').style.display = document.getElementById('d_loan').value==='Yes' ? '' : 'none'; }
+
+// ── POLICIES ──
+function addPolicy(){
+  policyCount++;const i = policyCount;
+  const d = document.createElement('div'); d.className = 'policy-card'; d.id = 'pol_'+i;
+  d.innerHTML = `<div class="policy-card-title">📋 Policy ${i}</div>
+    <button class="remove-policy" onclick="document.getElementById('pol_${i}').remove()">✕ Remove</button>
+    <div class="form-grid">
+      <div class="form-group"><label>Policy Holder Name</label><input type="text" id="pol_h_${i}"></div>
+      <div class="form-group"><label>Insurance Company</label><input type="text" id="pol_c_${i}"></div>
+      <div class="form-group"><label>Policy Number</label><input type="text" id="pol_n_${i}"></div>
+      <div class="form-group"><label>Type of Policy</label><select id="pol_t_${i}"><option value="">— Select —</option><option>Health</option><option>Term Life</option><option>Motor</option><option>Personal Accident</option><option>Property</option><option>Other</option></select></div>
+      <div class="form-group"><label>Sum Insured (₹)</label><input type="number" id="pol_s_${i}"></div>
+      <div class="form-group"><label>Start Year</label><input type="number" id="pol_sy_${i}" placeholder="e.g. 2020"></div>
+      <div class="form-group"><label>End Year</label><input type="number" id="pol_ey_${i}" placeholder="e.g. 2025"></div>
+      <div class="form-group"><label>Claim Lodged Last Year?</label><select id="pol_cl_${i}"><option value="">— Select —</option><option>Yes</option><option>No</option></select></div>
+    </div>`;
+  document.getElementById('policyContainer').appendChild(d);
+}
+
+// ── DOCUMENTS ──
+function buildDocs(){
+  const c = document.getElementById('docsContainer'); c.innerHTML = '';
+  const rel = DOCS.filter(d => d.types.some(t => selectedIns.has(t)));
+  const ul = document.createElement('ul'); ul.className = 'doc-checklist';
+  rel.forEach(d => {
+    const li = document.createElement('li'); li.className = 'doc-item';
+    li.innerHTML = `<input type="checkbox" id="${d.id}"><label for="${d.id}">${d.label}</label>`;
+    ul.appendChild(li);
+  });
+  c.appendChild(ul);
+  const p = document.createElement('p'); p.style.cssText = 'font-size:0.78rem;color:var(--text-soft);margin-top:14px;';
+  p.textContent = '* Tick documents you have ready. Share copies separately via WhatsApp or email.';
+  c.appendChild(p);
+}
+
+// ── SUMMARY ──
+function buildSummary(){
+  const g = id => { const e = document.getElementById(id); return (e&&e.value.trim()) ? e.value.trim() : 'NA'; };
+  const rv = v => `<span class="summary-val${v==='NA'?' na':''}">${v}</span>`;
+  const rw = (k,v) => `<div class="summary-row"><span class="summary-key">${k}</span>${rv(v)}</div>`;
+  let h = `<div class="summary-section"><h3>Insurance Types</h3><div class="ins-tags">${[...selectedIns].map(t=>`<span class="ins-tag">${t}</span>`).join('')}</div></div>`;
+  h += `<div class="summary-section"><h3>Proposer Details</h3>
+    ${rw('Full Name',g('f_name'))}${rw('Gender',g('f_gender'))}${rw('Date of Birth',g('f_dob'))}
+    ${rw('Marital Status',g('f_marital'))}${rw('Mobile',g('f_mobile'))}${rw('Email',g('f_email'))}
+    ${rw('PAN',g('f_pan'))}${rw('Aadhaar',g('f_aadhar'))}${rw('Occupation',g('f_occ'))}
+    ${rw('Annual Income (₹)',g('f_income')!=='NA'?'₹ '+Number(g('f_income')).toLocaleString('en-IN'):'NA')}
+    ${rw('Communication Address',g('f_addr_comm'))}${rw('Permanent Address',g('f_addr_perm'))}</div>`;
+  h += `<div class="summary-section"><h3>Nominee</h3>
+    ${rw('Name',g('f_nom_name'))}${rw('Relationship',g('f_nom_rel'))}${rw('DOB',g('f_nom_dob'))}</div>`;
+  document.getElementById('summaryContent').innerHTML = h;
+}
+
+// ── COLLECT ALL DATA ──
+function collectAll(){
+  const g = id => { const e = document.getElementById(id); return (e&&e.value.trim()) ? e.value.trim() : 'NA'; };
+  const deps = [];
+  for(let i=1;i<=depCount;i++){
+    if(!document.getElementById('dep_'+i)) continue;
+    deps.push({name:g(`dep_name_${i}`),relationship:g(`dep_rel_${i}`),dob:g(`dep_dob_${i}`),gender:g(`dep_gender_${i}`),height_cm:g(`dep_ht_${i}`),weight_kg:g(`dep_wt_${i}`)});
+  }
+  const pols = [];
+  for(let i=1;i<=policyCount;i++){
+    if(!document.getElementById('pol_'+i)) continue;
+    pols.push({holder:g(`pol_h_${i}`),company:g(`pol_c_${i}`),policyNo:g(`pol_n_${i}`),type:g(`pol_t_${i}`),sumInsured:g(`pol_s_${i}`),startYear:g(`pol_sy_${i}`),endYear:g(`pol_ey_${i}`),claimLastYear:g(`pol_cl_${i}`)});
+  }
+  const health = {};
+  HQ.forEach(q => {
+    const yes = document.getElementById(q.id+'_y')?.classList.contains('sel');
+    const no  = document.getElementById(q.id+'_n')?.classList.contains('sel');
+    health[q.id] = yes ? 'Yes' : no ? 'No' : 'NA';
+    if(q.nd){ const dv = document.getElementById(q.id+'_dv'); health[q.id+'_detail'] = dv&&dv.value.trim() ? dv.value.trim() : 'NA'; }
+  });
+  const docs = DOCS.filter(d => document.getElementById(d.id)?.checked).map(d => d.label);
+  collectedData = {
+    submittedAt: new Date().toLocaleString('en-IN'),
+    insuranceTypes: [...selectedIns],
+    proposer:{name:g('f_name'),gender:g('f_gender'),dob:g('f_dob'),maritalStatus:g('f_marital'),mobile:g('f_mobile'),email:g('f_email'),pan:g('f_pan'),aadhaar:g('f_aadhar'),nationality:g('f_nationality'),cityOfBirth:g('f_cityob'),height_cm:g('f_height'),weight_kg:g('f_weight'),fatherName:g('f_father'),motherName:g('f_mother'),education:g('f_edu'),occupation:g('f_occ'),designation:g('f_desig'),company:g('f_company'),annualIncome:g('f_income'),communicationAddress:g('f_addr_comm'),permanentAddress:g('f_addr_perm'),accountNumber:g('f_acc'),ifsc:g('f_ifsc')},
+    nominee:{name:g('f_nom_name'),relationship:g('f_nom_rel'),dob:g('f_nom_dob'),mobile:g('f_nom_mobile'),email:g('f_nom_email'),pan:g('f_nom_pan')},
+    dependents:deps, healthDetails:health,
+    property:{type:g('p_type'),occupant:g('p_occ'),address:g('p_addr'),ageYears:g('p_age'),wallConstruction:g('p_wall'),roofConstruction:g('p_roof'),sizeSqFt:g('p_size'),marketValue:g('p_mktval'),constructionCost:g('p_conval')},
+    motor:{vehicleType:g('m_vtype'),registrationNo:g('m_regno'),makeModel:g('m_model'),yearOfMfg:g('m_year'),idv:g('m_idv'),policyExpiry:g('m_expiry')},
+    disability:{loanProtector:g('d_loan'),loanAmount:g('d_loan_amt'),amountPaid:g('d_loan_paid'),outstandingBalance:g('d_loan_bal'),monthlyEmi:g('d_loan_emi'),existingDisability:g('d_disability')},
+    existingPolicies:pols, documentsReady:docs,
+  };
+}
+
+// ── BUILD PDF ──
+function buildPDF(){
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=210, M=14, CW=W-M*2; let y=15;
+  const addPage = () => { doc.addPage(); y=15; };
+  const chk = (h=8) => { if(y+h>280) addPage(); };
+
+  doc.setFillColor(15,31,61); doc.rect(0,0,W,30,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(16); doc.setFont('helvetica','bold');
+  doc.text('InsureForm — Client Application',M,13);
+  doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('MoneyGuide India  |  service@moneyguideindia.in',M,19);
+  doc.text('Submitted: '+collectedData.submittedAt,M,24);
+  doc.text('Insurance Types: '+collectedData.insuranceTypes.join('  |  '),M,29);
+  y=38;
+
+  function secHdr(t){ 
+    chk(12); 
+    doc.setFillColor(201,151,58); doc.rect(M,y,CW,7,'F'); 
+    doc.setTextColor(15,31,61); doc.setFontSize(8.5); doc.setFont('helvetica','bold'); 
+    doc.text(t,M+3,y+5); 
+    y+=10; 
+  }
+  function fRow(label,val){ 
+    const isNA = val==='NA';
+    const valStr = String(val);
+    // Calculate wrapped lines first
+    doc.setFontSize(7.5);
+    const lines = doc.splitTextToSize(valStr, CW-62);
+    const rowH = Math.max(lines.length * 5, 7);
+    chk(rowH+2);
+    // Alternating background
+    if(fRow.count%2===0) { doc.setFillColor(249,247,244); doc.rect(M,y-1,CW,rowH+1,'F'); }
+    fRow.count++;
+    // Label
+    doc.setFont('helvetica','normal'); 
+    doc.setTextColor(110,125,140); 
+    doc.text(label+':',M+3,y+4);
+    // Value
+    doc.setTextColor(isNA?180:30, isNA?180:42, isNA?180:58); 
+    doc.setFont('helvetica', isNA?'italic':'normal');
+    doc.text(lines,M+62,y+4);
+    y += rowH+2;
+    // Divider line
+    doc.setDrawColor(225,216,200); doc.setLineWidth(0.2); 
+    doc.line(M,y-1,M+CW,y-1); 
+  }
+  fRow.count=0;
+
+  secHdr('1. PROPOSER DETAILS'); fRow.count=0;
+  const p=collectedData.proposer;
+  [['Full Name',p.name],['Gender',p.gender],['Date of Birth',p.dob],['Marital Status',p.maritalStatus],['Mobile Number',p.mobile],['Email ID',p.email],['PAN Number',p.pan],['Aadhaar Number',p.aadhaar],['Nationality',p.nationality],['City of Birth',p.cityOfBirth],['Height (cm)',p.height_cm],['Weight (kg)',p.weight_kg],["Father's Name",p.fatherName],["Mother's Name",p.motherName],['Educational Qualification',p.education],['Occupation',p.occupation],['Designation',p.designation],['Company / Organisation',p.company],['Annual Income (Rs.)',p.annualIncome],['Communication Address',p.communicationAddress],['Permanent Address',p.permanentAddress],['Account Number',p.accountNumber],['IFSC Code',p.ifsc]].forEach(([k,v])=>fRow(k,v));
+
+  y+=4; secHdr('2. NOMINEE DETAILS'); fRow.count=0;
+  const n=collectedData.nominee;
+  [['Name',n.name],['Relationship',n.relationship],['Date of Birth',n.dob],['Mobile',n.mobile],['Email',n.email],['PAN',n.pan]].forEach(([k,v])=>fRow(k,v));
+
+  y+=4; secHdr('3. FAMILY MEMBERS / DEPENDENTS'); fRow.count=0;
+  if(!collectedData.dependents.length){ fRow('Dependents','NA'); }
+  else { collectedData.dependents.forEach((d,i)=>{ chk(6); doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(15,31,61); doc.text(`Member ${i+1}:`,M+2,y); y+=5; [['Name',d.name],['Relationship',d.relationship],['DOB',d.dob],['Gender',d.gender],['Height (cm)',d.height_cm],['Weight (kg)',d.weight_kg]].forEach(([k,v])=>fRow(k,v)); y+=2; }); }
+
+  if(['Health Insurance','Term Insurance'].some(t=>selectedIns.has(t))){
+    y+=4; secHdr('4. HEALTH & LIFESTYLE DETAILS'); fRow.count=0;
+    const h=collectedData.healthDetails;
+    HQ.forEach(q=>{ chk(10); doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(80,95,110); const ql=doc.splitTextToSize(q.q,CW-4); ql.forEach((l,li)=>doc.text(l,M+2,y+(li*4))); y+=ql.length*4+0.5; const ans=h[q.id]||'NA'; const col=ans==='Yes'?[42,125,79]:ans==='No'?[192,57,43]:[180,180,180]; doc.setTextColor(...col); doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.text('Answer: '+ans,M+6,y); y+=4.5; if(q.nd&&ans==='Yes'){ const dv=h[q.id+'_detail']||'NA'; doc.setTextColor(50,65,80); doc.setFont('helvetica','italic'); doc.setFontSize(7); const dl=doc.splitTextToSize('Details: '+dv,CW-10); dl.forEach((l,li)=>doc.text(l,M+6,y+(li*4))); y+=dl.length*4+1; } doc.setDrawColor(220,210,195); doc.line(M,y,M+CW,y); y+=2.5; });
+  }
+
+  if(selectedIns.has('Property Insurance')){ y+=4; secHdr('5. PROPERTY DETAILS'); fRow.count=0; const pr=collectedData.property; [['Type',pr.type],['Occupant Status',pr.occupant],['Address',pr.address],['Age of Building (yrs)',pr.ageYears],['Wall Construction',pr.wallConstruction],['Roof Construction',pr.roofConstruction],['Size (sq.ft)',pr.sizeSqFt],['Market Value (Rs.)',pr.marketValue],['Construction Cost (Rs.)',pr.constructionCost]].forEach(([k,v])=>fRow(k,v)); }
+
+  if(selectedIns.has('Motor Insurance')){ y+=4; secHdr('6. MOTOR INSURANCE DETAILS'); fRow.count=0; const m=collectedData.motor; [['Vehicle Type',m.vehicleType],['Registration No.',m.registrationNo],['Make & Model',m.makeModel],['Year of Manufacture',m.yearOfMfg],['IDV / Market Value (Rs.)',m.idv],['Existing Policy Expiry',m.policyExpiry]].forEach(([k,v])=>fRow(k,v)); }
+
+  if(selectedIns.has('Disability Cover')||selectedIns.has('Personal Accident')){ y+=4; secHdr('7. DISABILITY / PA DETAILS'); fRow.count=0; const d=collectedData.disability; [['Loan Protector Needed',d.loanProtector],['Loan Amount (Rs.)',d.loanAmount],['Amount Paid (Rs.)',d.amountPaid],['Outstanding Balance (Rs.)',d.outstandingBalance],['Monthly EMI (Rs.)',d.monthlyEmi],['Existing Disability',d.existingDisability]].forEach(([k,v])=>fRow(k,v)); }
+
+  y+=4; chk(14); secHdr('8. EXISTING INSURANCE POLICIES');
+  if(!collectedData.existingPolicies.length){ fRow('Existing Policies','NA'); }
+  else { doc.autoTable({startY:y,margin:{left:M,right:M},styles:{fontSize:6.5,cellPadding:2,textColor:[30,42,58]},headStyles:{fillColor:[15,31,61],textColor:[255,255,255],fontStyle:'bold',fontSize:6.5},alternateRowStyles:{fillColor:[250,247,242]},head:[['Holder','Company','Policy No.','Type','Sum Insured','Start','End','Claim?']],body:collectedData.existingPolicies.map(p=>[p.holder,p.company,p.policyNo,p.type,p.sumInsured,p.startYear,p.endYear,p.claimLastYear])}); y=doc.lastAutoTable.finalY+8; }
+
+  y+=4; chk(14); secHdr('9. DOCUMENTS CHECKLIST');
+  if(!collectedData.documentsReady.length){ fRow('Documents Ready','NA — None confirmed'); }
+  else { collectedData.documentsReady.forEach(d=>{ chk(6); doc.setTextColor(42,125,79); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.text('✓  '+d,M+2,y); y+=5.5; }); }
+
+  const total = doc.internal.getNumberOfPages();
+  for(let i=1;i<=total;i++){ doc.setPage(i); doc.setFillColor(15,31,61); doc.rect(0,287,W,10,'F'); doc.setTextColor(255,255,255); doc.setFontSize(6.5); doc.setFont('helvetica','normal'); doc.text('MoneyGuide India  |  service@moneyguideindia.in  |  Confidential Client Data',M,292.5); doc.text(`Page ${i} of ${total}`,W-M-16,292.5); }
+  return doc;
+}
+
+// ── SEND PDF VIA EMAILJS ──
+async function sendPDF(){
+  const emailInput = document.getElementById('clientEmailInput');
+  const clientEmail = emailInput.value.trim();
+  const errEl = document.getElementById('err_clientEmail');
+  const status = document.getElementById('statusArea');
+  const btn = document.getElementById('sendBtn');
+
+  // Validate email
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)){
+    emailInput.classList.add('error');
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span><span>Sending PDF...</span>';
+  status.className = 'status-area sending';
+  status.style.display = 'block';
+  status.innerHTML = '<div class="big-icon">⏳</div><strong>Generating your PDF...</strong><br>Please wait a moment.';
+
+  try {
+    collectAll();
+    const doc = buildPDF();
+    const clientName = collectedData.proposer?.name || 'Client';
+    const insTypes = (collectedData.insuranceTypes || []).join(', ');
+    const p = collectedData.proposer;
+
+    // Generate PDF first
+    const fname = (p.name||'client').replace(/\s+/g,'_');
+    const pdfFileName = `InsureForm_${fname}_${new Date().toISOString().slice(0,10)}.pdf`;
+
+    // Download PDF to device automatically
+    doc.save(pdfFileName);
+
+    // Simple short email body (under 50kb limit)
+    const emailBody = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">
+  <div style="background:#0f1f3d;padding:20px 24px;border-radius:8px 8px 0 0">
+    <h2 style="color:white;margin:0;font-size:18px">InsureForm — Client Application</h2>
+    <p style="color:#f0c974;margin:4px 0 0;font-size:12px">MoneyGuide India | service@moneyguideindia.in</p>
+  </div>
+  <div style="background:#fffbf0;border-left:4px solid #c9973a;padding:18px 24px">
+    <p style="margin:0 0 8px">Dear Team,</p>
+    <p style="margin:0 0 8px">I hope you are doing well.</p>
+    <p style="margin:0 0 8px">I would like to submit my details for the purpose of <strong>${insTypes}</strong> application. Kindly find below my information for your reference:</p>
+    <p style="margin:0 0 8px">I confirm that the below details provided by me are true and correct to the best of my knowledge.</p>
+    <p style="margin:0">Kindly review my application and let me know the next steps for policy issuance.</p>
+  </div>
+  <div style="padding:18px 24px;background:#f9f9f9;border:1px solid #eee">
+    <table style="width:100%;font-size:13px;border-collapse:collapse">
+      <tr><td style="padding:5px 8px;color:#666;width:40%">Client Name</td><td style="padding:5px 8px;font-weight:bold">${p.name}</td></tr>
+      <tr style="background:#fff"><td style="padding:5px 8px;color:#666">Mobile</td><td style="padding:5px 8px">${p.mobile}</td></tr>
+      <tr><td style="padding:5px 8px;color:#666">Email</td><td style="padding:5px 8px">${p.email}</td></tr>
+      <tr style="background:#fff"><td style="padding:5px 8px;color:#666">PAN</td><td style="padding:5px 8px">${p.pan}</td></tr>
+      <tr><td style="padding:5px 8px;color:#666">Date of Birth</td><td style="padding:5px 8px">${p.dob}</td></tr>
+      <tr style="background:#fff"><td style="padding:5px 8px;color:#666">Occupation</td><td style="padding:5px 8px">${p.occupation}</td></tr>
+      <tr><td style="padding:5px 8px;color:#666">Annual Income</td><td style="padding:5px 8px">${p.annualIncome!=='NA'?'Rs. '+Number(p.annualIncome).toLocaleString('en-IN'):p.annualIncome}</td></tr>
+      <tr style="background:#fff"><td style="padding:5px 8px;color:#666">Insurance Type(s)</td><td style="padding:5px 8px;font-weight:bold;color:#0f1f3d">${insTypes}</td></tr>
+      <tr><td style="padding:5px 8px;color:#666">Submitted On</td><td style="padding:5px 8px">${collectedData.submittedAt}</td></tr>
+    </table>
+  </div>
+  <div style="padding:16px 24px;background:#f0faf5;border:1px solid #a8d5bc;text-align:center">
+    <p style="margin:0 0 6px;font-size:13px;color:#2a7d4f"><strong>📎 Complete application PDF has been downloaded to the client's device.</strong></p>
+    <p style="margin:0;font-size:12px;color:#666">Please request the client to share the PDF via WhatsApp or email to: service@moneyguideindia.in</p>
+  </div>
+  <div style="background:#0f1f3d;padding:12px 24px;border-radius:0 0 8px 8px;text-align:center">
+    <p style="color:rgba(255,255,255,0.6);margin:0;font-size:11px">MoneyGuide India | service@moneyguideindia.in</p>
+  </div>
+</div>`;
+
+    if(!EJS_CONFIGURED){
+      status.className = 'status-area fail';
+      status.style.display = 'block';
+      status.innerHTML = `<div class="big-icon">⚠️</div><strong>EmailJS not configured</strong><br>PDF downloaded. Please complete the EmailJS setup.`;
+      btn.disabled = false;
+      btn.innerHTML = '<span>📤 Send PDF Now</span>';
+      return;
+    }
+
+    status.innerHTML = '<div class="big-icon">⏳</div><strong>Sending email...</strong><br>Please wait.';
+
+    // Send email to client
+    const result = await emailjs.send(
+      EMAILJS_SERVICE_ID,
+      EMAILJS_TEMPLATE_ID,
+      {
+        to_email: clientEmail,
+        subject: 'Insurance Application – MoneyGuide India (' + insTypes + ')',
+        message: emailBody,
+        client_name: clientName,
+        reply_to: 'service@moneyguideindia.in',
+      }
+    );
+
+    console.log('EmailJS result:', result);
+
+    status.className = 'status-area success';
+    status.style.display = 'block';
+    status.innerHTML = `<div class="big-icon">✅</div><strong>Email sent successfully!</strong><br>
+      PDF sent to: <strong>${clientEmail}</strong><br>
+      PDF also downloaded to your device.`;
+
+    btn.innerHTML = '<span>✅ Sent!</span>';
+
+    setTimeout(()=>{
+      document.getElementById('step6').classList.remove('active');
+      document.getElementById('successScreen').classList.add('active');
+      document.getElementById('progressBar').style.display = 'none';
+      document.getElementById('successMsg').textContent = 'Application submitted! PDF sent to ' + clientEmail;
+      window.scrollTo({top:0,behavior:'smooth'});
+    }, 2500);
+
+  } catch(err){
+    console.error('Error:', err);
+    const msg = err?.text || err?.message || JSON.stringify(err) || 'Unknown error';
+    status.className = 'status-area fail';
+    status.style.display = 'block';
+    status.innerHTML = `<div class="big-icon">❌</div><strong>Failed to send email</strong><br>Error: ${msg}<br><br>Your PDF has been downloaded to your device.`;
+    btn.disabled = false;
+    btn.innerHTML = '<span>📤 Try Again</span>';
+  }
+}
+
+function skipEmail(){
+  collectAll();
+  buildPDF().save(`InsureForm_${(collectedData.proposer?.name||'client').replace(/\s+/g,'_')}.pdf`);
+  document.getElementById('step6').classList.remove('active');
+  document.getElementById('successScreen').classList.add('active');
+  document.getElementById('progressBar').style.display='none';
+  document.getElementById('successMsg').textContent = 'Application completed. PDF downloaded to your device.';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function downloadPDF(){
+  collectAll();
+  const doc = buildPDF();
+  doc.save(`InsureForm_${(collectedData.proposer?.name||'client').replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.pdf`);
+}
+
+function downloadJSON(){
+  collectAll();
+  const blob = new Blob([JSON.stringify(collectedData,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `InsureForm_${(collectedData.proposer?.name||'client').replace(/\s+/g,'_')}.json`; a.click();
+}
+</script>
+</body>
+</html>
